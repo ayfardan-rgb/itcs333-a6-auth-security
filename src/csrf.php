@@ -2,24 +2,39 @@
 declare(strict_types=1);
 
 /**
- * ITCS333 A6 starter — implement CSRF token helpers.
- * A token is stored in the session and required on state-changing POSTs.
+ * CSRF token helpers.
+ * A random token is stored in the session and must be sent back
+ * with every state-changing POST request.
  */
 
 function csrf_token(): string
 {
-    // TODO: return the session's CSRF token, generating one if absent
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
     }
-    return '';
+
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf_token'];
 }
 
 function csrf_validate(?string $token): bool
 {
-    // TODO: return true when $token matches the session's token
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
     }
-    return false;
+
+    if (empty($token) || empty($_SESSION['csrf_token'])) {
+        return false;
+    }
+
+    // hash_equals() compares in constant time (prevents timing attacks)
+    return hash_equals($_SESSION['csrf_token'], $token);
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars(csrf_token()) . '">';
 }
