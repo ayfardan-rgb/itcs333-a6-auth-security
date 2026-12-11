@@ -1,13 +1,11 @@
 <?php
 declare(strict_types=1);
-// Login page: validates CSRF, verifies credentials, regenerates the session id.
 require_once __DIR__ . '/../src/users.php';
 require_once __DIR__ . '/../src/csrf.php';
 require_once __DIR__ . '/../src/session.php';
 
 secure_session_start();
 
-// Already logged in? Go straight to the dashboard.
 if (isset($_SESSION['user_id'])) {
     header('Location: dashboard.php', true, 302);
     exit;
@@ -26,18 +24,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = user_find($username);
 
         if ($user !== null && password_verify($password, $user['password_hash'])) {
-            // Prevent session fixation: new id, old session deleted
             session_regenerate_id(true);
 
             $_SESSION['user_id'] = (int) $user['id'];
             $_SESSION['username'] = $user['username'];
-            unset($_SESSION['csrf_token']); // fresh token for the new session
+            unset($_SESSION['csrf_token']);
 
             header('Location: dashboard.php', true, 302);
             exit;
         }
 
-        // Same message for wrong username or wrong password
         http_response_code(401);
         $error = 'Invalid username or password.';
     }

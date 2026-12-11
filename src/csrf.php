@@ -1,12 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * CSRF token helpers.
- * A random token is stored in the session and must be sent back
- * with every state-changing POST request.
- */
-
 function csrf_token(): string
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -30,7 +24,6 @@ function csrf_validate(?string $token): bool
         return false;
     }
 
-    // hash_equals() compares in constant time (prevents timing attacks)
     return hash_equals($_SESSION['csrf_token'], $token);
 }
 

@@ -1,6 +1,5 @@
 <?php
 declare(strict_types=1);
-// Registration page: validates input + CSRF, stores a HASHED password.
 require_once __DIR__ . '/../src/users.php';
 require_once __DIR__ . '/../src/csrf.php';
 require_once __DIR__ . '/../src/session.php';
@@ -11,7 +10,6 @@ $errors = [];
 $username = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // 1. CSRF check first: reject forged requests
     if (!csrf_validate($_POST['csrf_token'] ?? null)) {
         http_response_code(403);
         $errors[] = 'Invalid request (CSRF token missing or wrong). Please try again.';
@@ -19,7 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
 
-        // 2. Field validation
         if (!preg_match('/^[A-Za-z0-9_]{3,50}$/', $username)) {
             $errors[] = 'Username must be 3-50 characters (letters, numbers, underscore).';
         }
@@ -27,7 +24,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Password must be at least 8 characters.';
         }
 
-        // 3. Create the user (user_create() uses password_hash())
         if (empty($errors)) {
             if (user_create($username, $password)) {
                 header('Location: login.php', true, 302);

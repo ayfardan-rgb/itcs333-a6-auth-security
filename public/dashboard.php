@@ -1,6 +1,5 @@
 <?php
 declare(strict_types=1);
-// Protected dashboard: only logged-in users can see it.
 require_once __DIR__ . '/../src/session.php';
 
 secure_session_start();
