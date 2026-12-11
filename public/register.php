@@ -3,9 +3,9 @@ declare(strict_types=1);
 // Registration page: validates input + CSRF, stores a HASHED password.
 require_once __DIR__ . '/../src/users.php';
 require_once __DIR__ . '/../src/csrf.php';
+require_once __DIR__ . '/../src/session.php';
 
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
-session_start();
+secure_session_start();
 
 $errors = [];
 $username = '';

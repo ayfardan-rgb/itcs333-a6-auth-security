@@ -3,9 +3,9 @@ declare(strict_types=1);
 // Login page: validates CSRF, verifies credentials, regenerates the session id.
 require_once __DIR__ . '/../src/users.php';
 require_once __DIR__ . '/../src/csrf.php';
+require_once __DIR__ . '/../src/session.php';
 
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
-session_start();
+secure_session_start();
 
 // Already logged in? Go straight to the dashboard.
 if (isset($_SESSION['user_id'])) {
